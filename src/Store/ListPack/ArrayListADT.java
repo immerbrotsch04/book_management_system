@@ -1,0 +1,155 @@
+package Store.ListPack;
+
+public class ArrayListADT<E> implements AbstractedListADT<E> {
+    // attributes
+    private E[] elements;
+    private int nextIndex;
+
+    // constructor
+    public ArrayListADT () {
+        this.elements = (E[]) new Object[3];
+        this.nextIndex = 0;
+    }
+
+    @Override
+    public boolean add ( E element ) {
+        if (nextIndex == elements.length) {
+            E[] largerElements = (E[]) new Object[elements.length * 2];
+
+            for ( int i = 0; i < elements.length; i++ ) {
+                largerElements[i] = elements[i];
+            }
+
+            elements = largerElements;
+        }
+
+        elements[nextIndex] = element;
+        nextIndex++;
+        return true;
+    }
+
+    @Override
+    public boolean add ( int index, E element ) {
+
+        if (index < 0 || index > nextIndex) {
+            throw new IndexOutOfBoundsException("Index out of bounds");
+        }
+
+        if (nextIndex == elements.length) {
+            E[] largerElements = (E[]) new Object[elements.length * 2];
+
+            for ( int i = 0; i < elements.length; i++ ) {
+                largerElements[i] = elements[i];
+            }
+
+            elements = largerElements;
+        }
+
+        // shift elements to the right
+        for ( int i = nextIndex; i > index; i-- ) {
+            elements[i] = elements[i - 1];
+        }
+
+        elements[index] = element;
+        nextIndex++;
+
+        return true;
+    }
+
+    @Override
+    public E get ( int index ) {
+        if (index < 0 || index > nextIndex) {
+            throw new IndexOutOfBoundsException("Index out of bounds");
+        }
+        return elements[index];
+    }
+
+    @Override
+    public E set ( int index, E element ) {
+        if (index < 0 || index > nextIndex) {
+            throw new IndexOutOfBoundsException("Index out of bounds");
+        }
+
+        E oldElement = elements[index];
+        elements[index] = element;
+        return oldElement;
+    }
+
+    @Override
+    public E remove ( int index ) {
+        if (index < 0 || index > nextIndex) {
+            throw new IndexOutOfBoundsException("Index out of bounds");
+        }
+
+        E oldElement = elements[index];
+
+        // shift elements to the left
+        for ( int i = index; i < nextIndex - 1; i++ ) {
+            elements[i] = elements[i + 1];
+        }
+
+        elements[nextIndex - 1] = null;
+        nextIndex--;
+
+        if (nextIndex < elements.length / 3) {
+            E[] smallerElements = (E[]) new Object[elements.length / 2];
+
+            for ( int i = 0; i < nextIndex; i++ ) {
+                smallerElements[i] = elements[i];
+            }
+
+            elements = smallerElements;
+        }
+
+        return oldElement;
+    }
+
+    @Override
+    public int size () {
+        return nextIndex;
+    }
+
+    @Override
+    public int indexOf ( E element ) {
+
+        for ( int i = 0; i < nextIndex; i++ ) {
+            if (elements[i].equals(element)) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    @Override
+    public boolean contains ( E element ) {
+        for ( int i = 0; i < nextIndex; i++ ) {
+            if (elements[i].equals(element)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Override
+    public boolean isEmpty () {
+        if (nextIndex == 0) {
+            return true;
+        }
+
+        return false;
+    }
+    
+    @Override
+    public String toString() {
+        StringBuilder result = new StringBuilder();
+        for ( int i = 0; i < nextIndex; i++ ) {
+            result.append(elements[i].toString());
+            if (i < nextIndex - 1) {
+                result.append("\n");
+            }
+        }
+        return result.toString();
+    }
+}
